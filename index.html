@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Diksha 💘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    background: #ffe6f0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  .box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    max-width: 420px;
+    width: 90%;
+    position: relative;
+  }
+
+  h1 {
+    color: #ff4d6d;
+    font-size: 22px;
+    margin-bottom: 15px;
+  }
+
+  button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    background: #ffb3c6;
+  }
+
+  button:hover {
+    background: #ff4d6d;
+    color: white;
+  }
+
+  /* Tiny tricky No button */
+  .no {
+    position: absolute;
+    background: #ccc;
+    padding: 4px 8px;
+    font-size: 12px;
+    width: 50px;
+    height: 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    z-index: 1000; /* always on top */
+  }
+
+  .message {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .right { color: #2ecc71; }
+  .wrong { color: #ff4d6d; }
+</style>
+</head>
+
+<body>
+
+<div class="box" id="box">
+  <h1 id="question"></h1>
+  <div id="options"></div>
+  <div class="message" id="message"></div>
+</div>
+
+<canvas id="certificate" width="800" height="500" style="display:none;"></canvas>
+
+<script>
+const quiz = [
+  { type: "valentine" },
+  { type: "intro" },
+  {
+    question: "What is my favorite color? 🎨",
+    options: ["Blue", "Red", "Green", "Safron"],
+    answer: "Blue"
+  },
+  {
+    question: "What is my favorite anime character? 🍥",
+    options: ["Toji", "Gojo", "Naruto", "Goku"],
+    answer: "Toji"
+  },
+  {
+    question: "What is my favorite food? 😋",
+    options: ["Salty Peanut", "Eggs", "Fruits", "You ❤️"],
+    answer: "You ❤️"
+  },
+  {
+    question: "What is my favorite place to live? 🏡",
+    options: ["Satara", "Kharghar", "Santacruz", "In your heart ❤️"],
+    answer: "In your heart ❤️"
+  }
+];
+
+let current = 0;
+
+function loadQuestion() {
+  const q = quiz[current];
+  const question = document.getElementById("question");
+  const options = document.getElementById("options");
+  const message = document.getElementById("message");
+
+  options.innerHTML = "";
+  message.innerText = "";
+  message.className = "message";
+
+  if (q.type === "valentine") {
+    question.innerText = "Will you be my Valentine, Diksha? 💘";
+
+    const yes = document.createElement("button");
+    yes.innerText = "Yes ❤️";
+    yes.onclick = next;
+
+    const no = document.createElement("button");
+    no.innerText = "No 😅";
+    no.className = "no";
+    no.onmouseover = moveNo;
+
+    options.appendChild(yes);
+    options.appendChild(no);
+  } else if (q.type === "intro") {
+    question.innerText =
+      "If you want to be my Valentine, answer a few questions related to me 😌";
+
+    const btn = document.createElement("button");
+    btn.innerText = "Let’s go ❤️";
+    btn.onclick = next;
+    options.appendChild(btn);
+  } else {
+    question.innerText = q.question;
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(opt);
+      options.appendChild(btn);
+    });
+  }
+}
+
+// Keep No button always visible and tricky
+function moveNo() {
+  const no = document.querySelector(".no");
+  no.style.top = Math.random() * (window.innerHeight - 40) + "px";
+  no.style.left = Math.random() * (window.innerWidth - 60) + "px";
+  no.style.display = "block"; // ensure visible
+}
+
+function next() {
+  current++;
+  loadQuestion();
+}
+
+function checkAnswer(ans) {
+  const message = document.getElementById("message");
+  if (ans === quiz[current].answer) {
+    message.innerText = "You’re right 💖";
+    message.classList.add("right");
+
+    setTimeout(() => {
+      current++;
+      if (current < quiz.length) {
+        loadQuestion();
+      } else {
+        showCertificate();
+      }
+    }, 900);
+  } else {
+    message.innerText = "Oops 😅 try again";
+    message.classList.add("wrong");
+  }
+}
+
+function showCertificate() {
+  document.getElementById("box").innerHTML = `
+    <h1>🎉 Congratulations Babyyy 🎉</h1>
+    <p>You are officially my Valentine 💘</p>
+    <button onclick="downloadCertificate()">Download Certificate 📜</button>
+  `;
+  startHearts(); // start hearts on certificate
+}
+
+function downloadCertificate() {
+  const canvas = document.getElementById("certificate");
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffe6f0";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ff4d6d";
+  ctx.font = "40px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("Valentine Certificate 💘", 400, 80);
+
+  ctx.font = "28px Arial";
+  ctx.fillText("This certifies that", 400, 160);
+
+  ctx.font = "36px Arial";
+  ctx.fillText("Diksha", 400, 220);
+
+  ctx.font = "26px Arial";
+  ctx.fillText("is officially my Valentine ❤️", 400, 280);
+
+  ctx.font = "18px Arial";
+  ctx.fillText("Issued with love 😌", 400, 350);
+
+  const link = document.createElement("a");
+  link.download = "Valentine_Certificate.png";
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+// Hearts animation
+let heartInterval;
+function startHearts() {
+  heartInterval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 7000);
+  }, 400);
+}
+
+// Hearts CSS
+const style = document.createElement('style');
+style.innerHTML = `
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 24px;
+  animation: floatUp linear forwards;
+  opacity: 0.8;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+}`;
+document.head.appendChild(style);
+
+loadQuestion();
+</script>
+
+</body>
+</html>
